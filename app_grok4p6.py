@@ -307,7 +307,7 @@ MAX_TOOL_ROUNDS = 16
 def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=None):
     tools = [{"type": "web_search"}, edit_memory_tool_responses()]
     if use_tools:
-        tools.append({"type": "x_search"})
+        tools.append({"type": "x_search", "enable_video_understanding": True,})
 
     try:
         response = st.session_state.client.responses.create(
