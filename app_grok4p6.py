@@ -303,7 +303,7 @@ def upload_image_to_supabase(file_bytes: bytes, original_filename: str) -> str |
 
 
 # ==================== Grok Vision 호출 함수 (4.6 전용 최종 버전) ====================
-MAX_TOOL_ROUNDS = 16
+MAX_TOOL_ROUNDS = 50
 
 def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=None):
     tools = [{"type": "web_search"}, edit_memory_tool_responses()]
