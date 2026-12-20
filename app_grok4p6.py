@@ -307,10 +307,12 @@ def upload_image_to_supabase(file_bytes: bytes, original_filename: str) -> str |
 MAX_TOOL_ROUNDS = 50
 
 def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=None):
-    tools = [{"type": "web_search"}, {"type": "image_generation"}, edit_memory_tool_responses()]
+    tools = [{"type": "web_search"}, edit_memory_tool_responses()]
     if use_tools:
         tools.append({"type": "x_search", "enable_video_understanding": True,})
-
+    if generate_images:
+            tools.append({"type": "image_generation"})
+        
     try:
         response = st.session_state.client.responses.create(
             model=model,
@@ -695,6 +697,10 @@ with st.container(horizontal=True, horizontal_alignment="left", vertical_alignme
     with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall"):
         st.markdown("X Search")
         use_tools = st.toggle(label="", value=False, key="use_tools_toggle", label_visibility="collapsed",
+                              width="content")
+    with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall"):
+        st.markdown("🌠")
+        generate_images = st.toggle(label="", value=False, label_visibility="collapsed",
                               width="content")
 
 # === 메시지 입력창 (풀 width) ===
