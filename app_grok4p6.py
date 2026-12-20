@@ -622,9 +622,9 @@ for idx, msg in enumerate(st.session_state.chats[current]["messages"]):
         st.markdown(msg.get("content", ""))
         if msg.get("image_urls"):
             for url in msg["image_urls"]:
-                st.image(url, width=160)
+                st.image(url, width=300)
         elif msg.get("image_url"):          # 예전 단일 이미지 호환
-            st.image(msg["image_url"], width=160)
+            st.image(msg["image_url"], width=300)
         
 #        if msg["role"] == "user":
 #            st.markdown(msg.get("content", ""))
