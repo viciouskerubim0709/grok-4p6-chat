@@ -694,11 +694,11 @@ with st.container(horizontal=True, horizontal_alignment="left", vertical_alignme
         type="primary",
         width="content"
     )
-    with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="small"):
+    with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall"):
         st.markdown("X Search")
         use_tools = st.toggle(label="", value=False, key="use_tools_toggle", label_visibility="collapsed",
                               width="content")
-        st.markdown("✦")
+        st.markdown("  ✦")
         generate_images = st.toggle(label="", value=False, label_visibility="collapsed",
                               width="content")
 
