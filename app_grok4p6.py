@@ -323,7 +323,7 @@ def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=N
             timeout=900.0,
         )
         full_text, completed = consume_stream(response)
-        process_images(completed, chat_id)
+        image_urls.extend(extract_and_upload_images(completed))
         
         for _ in range(MAX_TOOL_ROUNDS):
             tool_outputs = memory_outputs(completed, chat_id) if completed else []
@@ -339,9 +339,9 @@ def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=N
                 timeout=900.0,
             )
             full_text, completed = consume_stream(response)
-            process_images(completed, chat_id)
+            image_urls.extend(extract_and_upload_images(completed))
 
-        return full_text
+        return full_text, image_urls
     except Exception as e:
         st.error(f"API 오류: {str(e)}")
         return "지금 안 돼."
@@ -416,10 +416,13 @@ def memory_outputs(completed, chat_id):
     return outputs
 
 
-def process_images(completed, chat_id):    #이미지 생성 처리 함수
+def extract_and_upload_images(completed) -> list[str]:
+    """completed 응답에서 이미지를 추출해서 Supabase에 올리고 public URL 리스트를 반환.
+    메시지에는 직접 추가하지 않음."""
     if not completed or not hasattr(completed, "output"):
-        return
+        return []
 
+    urls = []
     for item in completed.output or []:
         if getattr(item, "type", None) != "image_generation_call":
             continue
@@ -429,34 +432,20 @@ def process_images(completed, chat_id):    #이미지 생성 처리 함수
         if not b64:
             continue
 
-        # base64 → 업로드 → URL
-        import base64
-        image_bytes = base64.b64decode(b64)
-        filename = f"{uuid.uuid4()}.jpg"
-        supabase.storage.from_("chat_images").upload(
-            path=filename,
-            file=image_bytes,
-            file_options={"content-type": "image/jpeg"}
-        )
-        public_url = supabase.storage.from_("chat_images").get_public_url(filename)
+        try:
+            image_bytes = base64.b64decode(b64)
+            filename = f"{uuid.uuid4()}.jpg"
+            supabase.storage.from_("chat_images").upload(
+                path=filename,
+                file=image_bytes,
+                file_options={"content-type": "image/jpeg"}
+            )
+            public_url = supabase.storage.from_("chat_images").get_public_url(filename)
+            urls.append(public_url)
+        except Exception as e:
+            st.error(f"이미지 업로드 실패: {e}")
 
-        # 메시지에 저장 (현재 채팅의 마지막 assistant 메시지에 붙이거나 새로 추가)
-        chat = st.session_state.chats[chat_id]
-        if chat["messages"] and chat["messages"][-1]["role"] == "assistant":
-            msg = chat["messages"][-1]
-        else:
-            msg = {"role": "assistant", "content": "", "image_urls": []}
-            chat["messages"].append(msg)
-
-        if "image_urls" not in msg:
-            msg["image_urls"] = []
-        msg["image_urls"].append(public_url)
-
-        # 바로 UI에 보여주기
-        st.image(public_url)
-
-        save_chat(chat_id)   # DB 반영
-
+    return urls
 
 # ====================== API 키 ======================
 if "client" not in st.session_state:
@@ -818,16 +807,23 @@ if send_button and (prompt.strip() or (uploaded_files and len(uploaded_files) > 
     # 5. Grok에게 요청
     with st.chat_message("assistant"):
         with st.spinner("보고 있어."):
-            answer = call_grok_with_vision(
+            answer, image_urls = call_grok_with_vision(
                 api_messages, use_tools=use_tools, chat_id=current
             )
-
-            st.write(answer)
-
+            
     # 6. 어시스턴트 답변 저장 및 DB 저장
-    st.session_state.chats[current]["messages"].append({"role": "assistant", "content": answer})
+
+    assistant_msg = {"role": "assistant", "content": answer}
+    if image_urls:
+        assistant_msg["image_urls"] = image_urls
+
+    st.session_state.chats[current]["messages"].append(assistant_msg)
     generate_title_if_needed(current)
     save_chat(current)
+
+    st.markdown(answer)
+    for url in image_urls:
+        st.image(url, width=300)
 
     # 입력창 초기화
     st.session_state.text_input += 1
