@@ -812,7 +812,6 @@ if send_button and (prompt.strip() or (uploaded_files and len(uploaded_files) > 
             )
             
     # 6. 어시스턴트 답변 저장 및 DB 저장
-
     assistant_msg = {"role": "assistant", "content": answer}
     if image_urls:
         assistant_msg["image_urls"] = image_urls
@@ -820,8 +819,9 @@ if send_button and (prompt.strip() or (uploaded_files and len(uploaded_files) > 
     st.session_state.chats[current]["messages"].append(assistant_msg)
     generate_title_if_needed(current)
     save_chat(current)
-
-    st.markdown(answer)
+    
+    # 7. 화면에 출력
+    st.write(answer)
     for url in image_urls:
         st.image(url, width=300)
 
