@@ -608,23 +608,21 @@ st.markdown(
 # ====================== 메인 채팅 (다중 이미지 지원 + 이전 버전 호환) ======================
 for idx, msg in enumerate(st.session_state.chats[current]["messages"]):
     with st.chat_message(msg["role"]):
-        st.markdown(msg.get("content", ""))
-        if msg.get("image_urls"):
-            for url in msg["image_urls"]:
-                st.image(url, width=300)
-        elif msg.get("image_url"):          # 예전 단일 이미지 호환
-            st.image(msg["image_url"], width=300)
-        
-#        if msg["role"] == "user":
-#            st.markdown(msg.get("content", ""))
-#            if "image_urls" in msg and msg.get("image_urls"):
-#                for url in msg["image_urls"]:
-#                    st.image(url, width=160)
-#            elif "image_url" in msg:
-#                st.image(msg["image_url"], width=160)
-#        else:
+        if msg["role"] == "user":
+            st.markdown(msg.get("content", ""))
+            if "image_urls" in msg and msg.get("image_urls"):
+                for url in msg["image_urls"]:
+                    st.image(url, width=300)
+            elif "image_url" in msg:
+                st.image(msg["image_url"], width=300)
+        else:
             # === 어시스턴트 메시지 ===
-#            st.markdown(msg["content"])  # ← st.write 대신 markdown 추천!
+            st.markdown(msg["content"])  # ← st.write 대신 markdown 추천!
+            if "image_urls" in msg and msg.get("image_urls"):
+                for url in msg["image_urls"]:
+                    st.image(url, width=300)
+            elif "image_url" in msg:
+                st.image(msg["image_url"], width=300)
 
             with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center", gap="xsmall"):
                 # 복사 버튼 (말풍선 안에 넣음)
