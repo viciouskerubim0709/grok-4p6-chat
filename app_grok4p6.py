@@ -2,6 +2,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from openai import OpenAI
 import uuid
+import base64
 import json
 import os
 from supabase import create_client, Client
@@ -306,7 +307,7 @@ def upload_image_to_supabase(file_bytes: bytes, original_filename: str) -> str |
 MAX_TOOL_ROUNDS = 50
 
 def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=None):
-    tools = [{"type": "web_search"}, edit_memory_tool_responses()]
+    tools = [{"type": "web_search"}, {"type": "image_generation"}, edit_memory_tool_responses()]
     if use_tools:
         tools.append({"type": "x_search", "enable_video_understanding": True,})
 
@@ -320,6 +321,7 @@ def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=N
             timeout=900.0,
         )
         full_text, completed = consume_stream(response)
+        process_images(completed, chat_id)
         
         for _ in range(MAX_TOOL_ROUNDS):
             tool_outputs = memory_outputs(completed, chat_id) if completed else []
@@ -335,6 +337,7 @@ def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=N
                 timeout=900.0,
             )
             full_text, completed = consume_stream(response)
+            process_images(completed, chat_id)
 
         return full_text
     except Exception as e:
@@ -409,6 +412,48 @@ def memory_outputs(completed, chat_id):
         })
 
     return outputs
+
+
+def process_images(completed, chat_id):    #이미지 생성 처리 함수
+    if not completed or not hasattr(completed, "output"):
+        return
+
+    for item in completed.output or []:
+        if getattr(item, "type", None) != "image_generation_call":
+            continue
+        if getattr(item, "status", None) != "completed":
+            continue
+        b64 = getattr(item, "result", None)
+        if not b64:
+            continue
+
+        # base64 → 업로드 → URL
+        import base64
+        image_bytes = base64.b64decode(b64)
+        filename = f"{uuid.uuid4()}.jpg"
+        supabase.storage.from_("chat_images").upload(
+            path=filename,
+            file=image_bytes,
+            file_options={"content-type": "image/jpeg"}
+        )
+        public_url = supabase.storage.from_("chat_images").get_public_url(filename)
+
+        # 메시지에 저장 (현재 채팅의 마지막 assistant 메시지에 붙이거나 새로 추가)
+        chat = st.session_state.chats[chat_id]
+        if chat["messages"] and chat["messages"][-1]["role"] == "assistant":
+            msg = chat["messages"][-1]
+        else:
+            msg = {"role": "assistant", "content": "", "image_urls": []}
+            chat["messages"].append(msg)
+
+        if "image_urls" not in msg:
+            msg["image_urls"] = []
+        msg["image_urls"].append(public_url)
+
+        # 바로 UI에 보여주기
+        st.image(public_url)
+
+        save_chat(chat_id)   # DB 반영
 
 
 # ====================== API 키 ======================
