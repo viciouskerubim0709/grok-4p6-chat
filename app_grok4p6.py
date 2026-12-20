@@ -698,8 +698,7 @@ with st.container(horizontal=True, horizontal_alignment="left", vertical_alignme
         st.markdown("X Search")
         use_tools = st.toggle(label="", value=False, key="use_tools_toggle", label_visibility="collapsed",
                               width="content")
-        st.markdown("")
-        st.markdown("✦")
+        st.markdown("    ✦")
         generate_images = st.toggle(label="", value=False, label_visibility="collapsed",
                               width="content")
 
