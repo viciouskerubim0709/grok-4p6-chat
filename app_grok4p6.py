@@ -766,8 +766,8 @@ if send_button and (prompt.strip() or (uploaded_files and len(uploaded_files) > 
     # 3. 화면에 바로 보여주기
     with st.chat_message("user"):
         st.write(user_prompt)
-        if image_urls:
-            for url in image_urls:
+        if user_image_urls:
+            for url in user_image_urls:
                 st.image(url, width=300)
 
     # 4. Grok에게 보내기 위한 messages 구성 (다중 Vision 이미지 지원)
