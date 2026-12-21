@@ -805,24 +805,23 @@ if send_button and (prompt.strip() or (uploaded_files and len(uploaded_files) > 
     # 5. Grok에게 요청
     with st.chat_message("assistant"):
         with st.spinner("보고 있어."):
-            answer, image_urls = call_grok_with_vision(
+            answer, generated_image_urls = call_grok_with_vision(
                 api_messages, use_tools=use_tools, chat_id=current
             )
-            
+
+        st.write(answer)
+        for url in generated_image_urls:
+            st.image(url, width=300)
+    
     # 6. 어시스턴트 답변 저장 및 DB 저장
     assistant_msg = {"role": "assistant", "content": answer}
-    if image_urls:
-        assistant_msg["image_urls"] = image_urls
+    if generated_image_urls:
+        assistant_msg["image_urls"] = generated_image_urls
 
     st.session_state.chats[current]["messages"].append(assistant_msg)
     generate_title_if_needed(current)
     save_chat(current)
     
-    # 7. 화면에 출력
-    st.write(answer)
-    for url in image_urls:
-        st.image(url, width=300)
-
     # 입력창 초기화
     st.session_state.text_input += 1
     st.session_state.image_input += 1
