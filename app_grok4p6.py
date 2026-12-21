@@ -693,7 +693,7 @@ with st.container(horizontal=True, horizontal_alignment="left", vertical_alignme
         use_tools = st.toggle(label="", value=False, key="use_tools_toggle", label_visibility="collapsed",
                               width="content")
     with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall"):
-        st.markdown("Imagine")
+        st.markdown("✦")
         generate_images = st.toggle(label="", value=False, label_visibility="collapsed",
                               width="content", key="pattern_cb")
 
