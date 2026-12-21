@@ -692,11 +692,11 @@ with st.container(horizontal=True, horizontal_alignment="left", vertical_alignme
     )
     with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall", width="content"):
         st.markdown("X Search")
-        use_tools = st.toggle(label="", value=False, key="use_tools_toggle", label_visibility="collapsed",
+        use_tools = st.checkbox(label="", value=False, key="use_tools_toggle", label_visibility="collapsed",
                               width="content")
     with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall"):
         st.markdown("Imagine")
-        generate_images = st.toggle(label="Imagine", value=False, label_visibility="visible",
+        generate_images = st.checkbox(label="", value=False, label_visibility="collapsed",
                               width="content")
 
 # === 메시지 입력창 (풀 width) ===
