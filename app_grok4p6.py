@@ -312,6 +312,8 @@ def call_grok_with_vision(messages, model="grok-4.6", use_tools=False, chat_id=N
         tools.append({"type": "x_search", "enable_video_understanding": True,})
     if generate_images:
             tools.append({"type": "image_generation"})
+
+    image_urls = []
         
     try:
         response = st.session_state.client.responses.create(
@@ -737,7 +739,7 @@ if uploaded_files:
 if send_button and (prompt.strip() or (uploaded_files and len(uploaded_files) > 0)):
     user_prompt = prompt.strip() if prompt else "사진들 분석해줘~"
 
-    image_urls = []
+    user_image_urls = []
 
     # 1. 사진(들)이 있으면 Supabase Storage에 업로드
     if uploaded_files:
@@ -746,18 +748,18 @@ if send_button and (prompt.strip() or (uploaded_files and len(uploaded_files) > 
             with st.spinner(f"📤 {uploaded_file.name} 업로드 중..."):
                 url = upload_image_to_supabase(bytes_data, uploaded_file.name)
                 if url:
-                    image_urls.append(url)
+                    user_image_urls.append(url)
                 else:
                     st.error(f"{uploaded_file.name} 업로드가 안 됐어.")
 
-    if uploaded_files and len(image_urls) == 0:
+    if uploaded_files and len(user_image_urls) == 0:
         st.error("사진 업로드에 모두 실패했어... 다시 시도해줘!")
         st.stop()
 
     # 2. 사용자 메시지 저장 (image_urls 리스트로 저장)
     user_message = {"role": "user", "content": user_prompt}
-    if image_urls:
-        user_message["image_urls"] = image_urls
+    if user_image_urls:
+        user_message["image_urls"] = user_image_urls
 
     st.session_state.chats[current]["messages"].append(user_message)
 
