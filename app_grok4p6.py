@@ -79,19 +79,6 @@ st.markdown("""
     [data-testid="stChatMessageAvatarContainer"] {
         display: none !important;
     }
-    /* 체크박스 네모 칸 스타일링 */
-    .st-key-pattern_cb [data-baseweb="checkbox"] span:first-of-type {
-        background-image: repeating-linear-gradient(
-            45deg,
-            #ff4b4b,
-            #ff4b4b 4px,
-            #ff8f8f 4px,
-            #ff8f8f 8px
-        ) !important;
-        border-color: #ff4b4b !important;
-        border-radius: 4px;
-    }
-
 """, unsafe_allow_html=True)
 
 # 한국 시간 기준
@@ -134,7 +121,6 @@ def get_supabase() -> Client:
         st.secrets.supabase.url,
         st.secrets.supabase.key
     )
-
 
 supabase = get_supabase()
 
@@ -708,7 +694,7 @@ with st.container(horizontal=True, horizontal_alignment="left", vertical_alignme
                               width="content")
     with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall"):
         st.markdown("Imagine")
-        generate_images = st.checkbox(label="", value=False, label_visibility="collapsed",
+        generate_images = st.toggle(label="", value=False, label_visibility="collapsed",
                               width="content", key="pattern_cb")
 
 # === 메시지 입력창 (풀 width) ===
