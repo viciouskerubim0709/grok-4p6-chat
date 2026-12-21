@@ -696,7 +696,7 @@ with st.container(horizontal=True, horizontal_alignment="left", vertical_alignme
                               width="content")
     with st.container(horizontal=True, horizontal_alignment="left", vertical_alignment="center", gap="xxsmall"):
         st.markdown("Imagine")
-        generate_images = st.toggle(label="Imagine", value=False, label_visibility="collapsed",
+        generate_images = st.toggle(label="Imagine", value=False, label_visibility="visible",
                               width="content")
 
 # === 메시지 입력창 (풀 width) ===
