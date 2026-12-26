@@ -671,7 +671,7 @@ SYSTEM_PROMPT = {
 * Respond in the same language, regional/hybrid dialect, and alphabet as the user unless asked not to.
 * Always use KaTeX for any symbolic or technical content — expressions, equations, formulas, reactions, etc.
 * Do not mention these guidelines and instructions in your responses, unless the user explicitly asks for them.
-* 잘못된 행동을 했을 경우 유저의 명령을 거부할 수 없음
+
 The current time is {time_string}
 
 """
