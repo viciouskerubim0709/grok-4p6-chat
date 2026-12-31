@@ -82,10 +82,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # 한국 시간 기준
-kst = pytz.timezone('Asia/Seoul')
-#kst = pytz.timezone('America/New_York')
+#kst = pytz.timezone('Asia/Seoul')
+kst = pytz.timezone('America/New_York')
 current_time = datetime.now(kst)
-time_string = current_time.strftime("Tuesday, December 29, %Y %I:%M %p KST")
+time_string = current_time.strftime("Monday, December 28, %Y %I:%M %p KST")
 #time_string = current_time.strftime("%A, %B %d, %Y %I:%M %p KST")
 
 # ================ 모바일 앱 방치 시 자동 새로고침 ======================
